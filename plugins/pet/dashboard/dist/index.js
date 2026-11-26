@@ -86,7 +86,8 @@
         const next = {
           ...prev,
           ...patch,
-          minimax: { ...prev.minimax, ...patch.minimax ?? {} }
+          minimax: { ...prev.minimax, ...patch.minimax ?? {} },
+          deepseek: { ...prev.deepseek, ...patch.deepseek ?? {} }
         };
         window.clearTimeout(saveTimer.current);
         saveTimer.current = window.setTimeout(() => {
@@ -121,7 +122,7 @@
     if (!cfg) {
       return /* @__PURE__ */ jsx("div", { className: "hermes-pet flex h-full items-center justify-center text-sm text-text-tertiary", children: error ? `\u52A0\u8F7D\u5931\u8D25\uFF1A${error}` : "\u52A0\u8F7D\u4E2D\u2026" });
     }
-    const mm = cfg.minimax ?? {};
+    const ds = cfg.deepseek ?? {};
     return /* @__PURE__ */ jsxs("div", { className: "hermes-pet mx-auto flex h-full w-full max-w-lg flex-col gap-5 overflow-y-auto p-6 text-sm", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between", children: [
         /* @__PURE__ */ jsx("h1", { className: "text-lg font-semibold", children: "\u684C\u5BA0\u8BBE\u7F6E" }),
@@ -182,7 +183,7 @@
         ] })
       ] }),
       /* @__PURE__ */ jsxs("section", { className: "flex flex-col gap-2", children: [
-        /* @__PURE__ */ jsx("h2", { className: "text-xs font-medium text-text-tertiary", children: "\u8BED\u97F3\u5408\u6210\uFF08MiniMax\uFF09" }),
+        /* @__PURE__ */ jsx("h2", { className: "text-xs font-medium text-text-tertiary", children: "\u8BED\u97F3\u5408\u6210\uFF08DeepSeek\uFF09" }),
         /* @__PURE__ */ jsxs("label", { className: "flex items-center gap-2", children: [
           /* @__PURE__ */ jsx(
             "input",
@@ -194,25 +195,34 @@
           ),
           "\u5F00\u542F\u56DE\u590D\u8BED\u97F3\uFF08\u6309\u53E5\u4F2A\u6D41\u5F0F\u5408\u6210\u5E76\u81EA\u52A8\u64AD\u653E\uFF09"
         ] }),
-        [
-          ["apiKey", "API Key", "password", ""],
-          ["groupId", "GroupId\uFF08\u53EF\u9009\uFF09", "text", ""],
-          ["voiceId", "Voice ID", "text", "English_expressive_narrator"],
-          ["model", "\u6A21\u578B", "text", "speech-02-hd"],
-          ["baseUrl", "\u63A5\u53E3\u5730\u5740", "text", "https://api.minimaxi.com/v1/t2a_v2"]
-        ].map(([key, label, type, ph]) => /* @__PURE__ */ jsxs("label", { className: "flex flex-col gap-1 text-xs text-text-secondary", children: [
-          label,
+        /* @__PURE__ */ jsxs("label", { className: "flex flex-col gap-1 text-xs text-text-secondary", children: [
+          "API Key\uFF08\u7559\u7A7A\u5219\u8BFB ~/.hermes/.env \u7684 DEEPSEEK_API_KEY\uFF09",
           /* @__PURE__ */ jsx(
             "input",
             {
-              type,
-              defaultValue: mm[key] ?? "",
-              placeholder: ph,
-              onBlur: (e) => save({ minimax: { [key]: e.target.value } }),
+              type: "password",
+              defaultValue: ds.apiKey ?? "",
+              placeholder: "DEEPSEEK_API_KEY",
+              onBlur: (e) => save({ deepseek: { apiKey: e.target.value } }),
               className: "rounded-md border border-current/15 bg-transparent px-2 py-1.5"
             }
           )
-        ] }, key))
+        ] }),
+        /* @__PURE__ */ jsxs("label", { className: "flex flex-col gap-1 text-xs text-text-secondary", children: [
+          "\u97F3\u8272",
+          /* @__PURE__ */ jsxs(
+            "select",
+            {
+              value: ds.voiceId ?? "stella",
+              onChange: (e) => save({ deepseek: { voiceId: e.target.value } }),
+              className: "rounded-md border border-current/15 bg-transparent px-2 py-1.5",
+              children: [
+                /* @__PURE__ */ jsx("option", { value: "stella", children: "\u6D77\u661F stella\uFF08\u5973\u58F0\uFF09" }),
+                /* @__PURE__ */ jsx("option", { value: "tide", children: "\u6697\u6F6E tide\uFF08\u7537\u58F0\uFF09" })
+              ]
+            }
+          )
+        ] })
       ] }),
       /* @__PURE__ */ jsxs("section", { className: "flex flex-col gap-2", children: [
         /* @__PURE__ */ jsx("h2", { className: "text-xs font-medium text-text-tertiary", children: "\u6C14\u6CE1" }),

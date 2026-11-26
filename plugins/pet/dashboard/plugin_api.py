@@ -51,6 +51,7 @@ class PetConfigPatch(BaseModel):
     bubbleTtlSec: Optional[int] = None
     autoCollapse: Optional[bool] = None
     minimax: Optional[Dict[str, Optional[str]]] = None
+    deepseek: Optional[Dict[str, Optional[str]]] = None
 
 
 @router.get("/config")
@@ -60,18 +61,18 @@ def get_config() -> Dict[str, Any]:
 
 @router.put("/config")
 def put_config(patch: PetConfigPatch) -> Dict[str, Any]:
-    """Merge a (top-level) patch into the config; `minimax` merges per-key."""
+    """Merge a (top-level) patch into the config; nested sections merge per-key."""
     cfg = _read()
     data = patch.model_dump(exclude_unset=True)
     for key, value in data.items():
-        if key == "minimax" and isinstance(value, dict):
-            mm = dict(cfg.get("minimax") or {})
-            for mk, mv in value.items():
-                if mv is None:
-                    mm.pop(mk, None)
+        if key in ("minimax", "deepseek") and isinstance(value, dict):
+            section = dict(cfg.get(key) or {})
+            for sk, sv in value.items():
+                if sv is None:
+                    section.pop(sk, None)
                 else:
-                    mm[mk] = mv
-            cfg["minimax"] = mm
+                    section[sk] = sv
+            cfg[key] = section
         elif value is None:
             cfg.pop(key, None)
         else:

@@ -1,0 +1,9 @@
+name: deepseek-native
+version: 1.0.0
+description: "DeepSeek 全家桶原生能力（同一 API key，2026-11 上线）— deepseek_web_search / deepseek_web_fetch / deepseek_asr 三个池内工具 + deepseek TTS provider（tts.provider: deepseek 即可用，音色 stella/tide）。工具默认不进注入列表（_DEFAULT_OFF_TOOLSETS）。"
+author: velya
+kind: backend
+provides_tools:
+  - deepseek_web_search
+  - deepseek_web_fetch
+  - deepseek_asr

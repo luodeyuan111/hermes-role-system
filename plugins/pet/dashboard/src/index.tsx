@@ -23,6 +23,10 @@ interface PetConfig {
     model?: string;
     baseUrl?: string;
   };
+  deepseek?: {
+    apiKey?: string;
+    voiceId?: string;
+  };
 }
 
 interface SessionRow {
@@ -76,6 +80,7 @@ function PetSettingsPage() {
         ...prev,
         ...patch,
         minimax: { ...prev.minimax, ...(patch.minimax ?? {}) },
+        deepseek: { ...prev.deepseek, ...(patch.deepseek ?? {}) },
       };
       window.clearTimeout(saveTimer.current);
       saveTimer.current = window.setTimeout(() => {
@@ -122,7 +127,7 @@ function PetSettingsPage() {
     );
   }
 
-  const mm = cfg.minimax ?? {};
+  const ds = cfg.deepseek ?? {};
 
   return (
     <div className="hermes-pet mx-auto flex h-full w-full max-w-lg flex-col gap-5 overflow-y-auto p-6 text-sm">
@@ -190,7 +195,7 @@ function PetSettingsPage() {
 
       {/* 语音合成 */}
       <section className="flex flex-col gap-2">
-        <h2 className="text-xs font-medium text-text-tertiary">语音合成（MiniMax）</h2>
+        <h2 className="text-xs font-medium text-text-tertiary">语音合成（DeepSeek）</h2>
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -199,26 +204,27 @@ function PetSettingsPage() {
           />
           开启回复语音（按句伪流式合成并自动播放）
         </label>
-        {(
-          [
-            ["apiKey", "API Key", "password", ""],
-            ["groupId", "GroupId（可选）", "text", ""],
-            ["voiceId", "Voice ID", "text", "English_expressive_narrator"],
-            ["model", "模型", "text", "speech-02-hd"],
-            ["baseUrl", "接口地址", "text", "https://api.minimaxi.com/v1/t2a_v2"],
-          ] as const
-        ).map(([key, label, type, ph]) => (
-          <label key={key} className="flex flex-col gap-1 text-xs text-text-secondary">
-            {label}
-            <input
-              type={type}
-              defaultValue={mm[key] ?? ""}
-              placeholder={ph}
-              onBlur={(e) => save({ minimax: { [key]: e.target.value } })}
-              className="rounded-md border border-current/15 bg-transparent px-2 py-1.5"
-            />
-          </label>
-        ))}
+        <label className="flex flex-col gap-1 text-xs text-text-secondary">
+          API Key（留空则读 ~/.hermes/.env 的 DEEPSEEK_API_KEY）
+          <input
+            type="password"
+            defaultValue={ds.apiKey ?? ""}
+            placeholder="DEEPSEEK_API_KEY"
+            onBlur={(e) => save({ deepseek: { apiKey: e.target.value } })}
+            className="rounded-md border border-current/15 bg-transparent px-2 py-1.5"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-text-secondary">
+          音色
+          <select
+            value={ds.voiceId ?? "stella"}
+            onChange={(e) => save({ deepseek: { voiceId: e.target.value } })}
+            className="rounded-md border border-current/15 bg-transparent px-2 py-1.5"
+          >
+            <option value="stella">海星 stella（女声）</option>
+            <option value="tide">暗潮 tide（男声）</option>
+          </select>
+        </label>
       </section>
 
       {/* 气泡 */}
