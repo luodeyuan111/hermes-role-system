@@ -32,18 +32,20 @@ topapi = ProviderProfile(
     base_url="https://api.topapi.io/v1",
     default_headers={"User-Agent": _BROWSER_UA},
     fallback_models=(
-        "gpt-6.2-astra",
+        # Deliberate curated subset: foreign flagship series only — no
+        # Chinese vendors (they have their own direct APIs), no legacy
+        # versions, no image-gen models.
         "gpt-6.2-sol",
-        "gpt-6.1-terra",
+        "gpt-6.2-astra",
         "claude-opus-5-5",
-        "claude-opus-4-8",
         "claude-sonnet-5-5",
-        "claude-fable-5-2",
+        "claude-haiku-5-5",
+        "gemini-4-hydrogen",
         "gemini-4-carbon",
-        "gemini-3.8-flash",
-        "gemini-3.1-pro",
+        "gemini-4-neon",
+        "gemini-4-argon",
     ),
-    default_aux_model="gemini-3.1-flash-lite",
+    default_aux_model="",  # empty = main model; aux tasks stay on the curated set
 )
 
 register_provider(topapi)

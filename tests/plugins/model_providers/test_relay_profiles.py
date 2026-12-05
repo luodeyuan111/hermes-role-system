@@ -84,3 +84,21 @@ class TestRelayTransportIntegration:
             provider_name=provider,
         )
         assert kwargs["model"] == "gpt-6.2-sol"
+
+
+class TestCuratedOnlyPicker:
+    """Relays / partial-activation accounts keep the picker a deliberate
+    curated subset — the live /models dump is never merged in."""
+
+    @pytest.mark.parametrize("provider", ["ark", "aicentos", "topapi"])
+    def test_live_catalog_never_pollutes_picker(self, registry, provider, monkeypatch):
+        import providers
+        from hermes_cli.models import _PROVIDER_MODELS, provider_model_ids
+
+        profile = providers.get_provider_profile(provider)
+        # Even if the live endpoint offered junk models, the picker must not
+        # surface them for curated-only providers.
+        monkeypatch.setattr(profile, "fetch_models", lambda **kw: ["junk-live-model-xyz"])
+        ids = provider_model_ids(provider, force_refresh=True)
+        assert "junk-live-model-xyz" not in ids
+        assert ids == _PROVIDER_MODELS[provider]

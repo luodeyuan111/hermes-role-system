@@ -402,30 +402,25 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "deepseek-v4-flash-ga-260731",
     ],
     "aicentos": [
+        # Curated-only picker (relays re-expose huge catalogs; keep cheap
+        # flagship chat models, no suffix variants, no image/gen).
         "gpt-6.2-sol",
         "gpt-6.2-astra",
-        "gpt-6.1-sol",
-        "gpt-5.6",
         "claude-opus-5-5",
-        "claude-sonnet-5-5",
         "claude-fable-5-2",
-        "gemini-4-argon",
-        "deepseek-v4-pro",
-        "deepseek-v4-flash",
-        "glm-5.3",
-        "glm-5.3-flash",
     ],
     "topapi": [
-        "gpt-6.2-astra",
+        # Curated-only picker: foreign flagship series only (no Chinese
+        # vendors, no legacy versions, no image gen).
         "gpt-6.2-sol",
-        "gpt-6.1-terra",
+        "gpt-6.2-astra",
         "claude-opus-5-5",
-        "claude-opus-4-8",
         "claude-sonnet-5-5",
-        "claude-fable-5-2",
+        "claude-haiku-5-5",
+        "gemini-4-hydrogen",
         "gemini-4-carbon",
-        "gemini-3.8-flash",
-        "gemini-3.1-pro",
+        "gemini-4-neon",
+        "gemini-4-argon",
     ],
     "xiaomi": [
         "mimo-v2.5-pro",
@@ -1953,7 +1948,16 @@ _BORROWED_MODEL_PROVIDERS: frozenset[str] = frozenset()
 # Zen / Go re-expose dozens of upstream vendors and rotate them frequently, so
 # their stale curated entries must not pollute the top of the picker. (#49129)
 _LIVE_FIRST_PICKER_PROVIDERS: frozenset[str] = frozenset(
-    {"opencode-zen", "opencode-go", "aicentos", "topapi"}
+    {"opencode-zen", "opencode-go"}
+)
+
+# Providers whose /model picker must stay a deliberate curated subset — the
+# live /models dump is NEVER merged in. Use for relays that re-expose huge
+# upstream catalogs (many entries expensive, non-chat, or duplicates of
+# native-vendor accounts) and for partial-activation accounts (Ark: the
+# account only activates a subset of endpoints; the rest 404 ModelNotOpen).
+_CURATED_ONLY_PICKER_PROVIDERS: frozenset[str] = frozenset(
+    {"ark", "aicentos", "topapi"}
 )
 
 
@@ -2596,6 +2600,15 @@ def provider_model_ids(provider: Optional[str], *, force_refresh: bool = False) 
 
         _p = get_provider_profile(normalized)
         if _p and _p.auth_type == "api_key" and _p.base_url:
+            # Curated-only providers (relays / partial-activation accounts):
+            # never merge the live /models dump — the picker stays a
+            # deliberate subset of cheap/activated chat models.
+            if normalized in _CURATED_ONLY_PICKER_PROVIDERS:
+                curated_only = list(_PROVIDER_MODELS.get(normalized, [])) or list(
+                    _p.fallback_models or ()
+                )
+                if curated_only:
+                    return curated_only
             try:
                 creds = resolve_api_key_provider_credentials(normalized)
                 api_key = str(creds.get("api_key") or "").strip()

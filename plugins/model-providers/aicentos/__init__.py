@@ -31,20 +31,15 @@ aicentos = ProviderProfile(
     base_url="https://aicentos.com/v1",
     default_headers={"User-Agent": _BROWSER_UA},
     fallback_models=(
+        # Deliberate curated subset: flagship chat models only — no suffix
+        # variants (max/fast = expensive), no Gemini (overpriced on this
+        # relay), no image-gen models.
         "gpt-6.2-sol",
         "gpt-6.2-astra",
-        "gpt-6.1-sol",
-        "gpt-5.6",
         "claude-opus-5-5",
-        "claude-sonnet-5-5",
         "claude-fable-5-2",
-        "gemini-4-argon",
-        "deepseek-v4-pro",
-        "deepseek-v4-flash",
-        "glm-5.3",
-        "glm-5.3-flash",
     ),
-    default_aux_model="glm-5.3-flash",
+    default_aux_model="",  # empty = main model; aux tasks stay on the curated set
 )
 
 register_provider(aicentos)
