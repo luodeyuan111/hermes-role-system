@@ -102,3 +102,27 @@ class TestCuratedOnlyPicker:
         ids = provider_model_ids(provider, force_refresh=True)
         assert "junk-live-model-xyz" not in ids
         assert ids == _PROVIDER_MODELS[provider]
+
+
+class TestCacheFingerprintPolicy:
+    """The model-id cache fingerprint must cover curated catalog + merge
+    policy, so a policy change invalidates stale live dumps without waiting
+    out the TTL."""
+
+    def test_curated_catalog_change_busts_fingerprint(self, monkeypatch):
+        import hermes_cli.models as m
+
+        fp_before = m._credential_fingerprint("ark")
+        monkeypatch.setitem(m._PROVIDER_MODELS, "ark", ["some-other-model"])
+        fp_after = m._credential_fingerprint("ark")
+        assert fp_before != fp_after
+
+    def test_policy_membership_change_busts_fingerprint(self, monkeypatch):
+        import hermes_cli.models as m
+
+        fp_merge = m._credential_fingerprint("ark")
+        monkeypatch.setattr(
+            m, "_CURATED_ONLY_PICKER_PROVIDERS", frozenset()
+        )
+        fp_other = m._credential_fingerprint("ark")
+        assert fp_merge != fp_other

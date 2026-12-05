@@ -2705,11 +2705,26 @@ def _credential_fingerprint(provider: str) -> str:
     credential files. Rather than parse every shape, we additionally
     fold the mtime of those files into the fingerprint so refreshes
     after re-auth bust the cache.
+
+    The curated catalog + merge policy are folded in too: changing
+    ``_PROVIDER_MODELS[provider]`` or moving the provider in/out of
+    ``_CURATED_ONLY_PICKER_PROVIDERS`` must invalidate the cached models,
+    otherwise a stale live dump outlives a policy change for the whole TTL.
     """
     import hashlib
     import os as _os
 
     parts: list[str] = []
+
+    # Curated catalog + merge policy (see docstring above).
+    try:
+        curated = _PROVIDER_MODELS.get(provider, [])
+        parts.append(f"curated={','.join(curated)}")
+        parts.append(
+            f"policy={'curated-only' if provider in _CURATED_ONLY_PICKER_PROVIDERS else 'merge'}"
+        )
+    except Exception:
+        pass
 
     # Env vars from PROVIDER_REGISTRY for this slug
     try:
