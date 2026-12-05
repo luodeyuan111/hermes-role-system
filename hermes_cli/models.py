@@ -298,14 +298,9 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "gemini-3.1-flash-lite-preview",
     ],
     "zai": [
-        "glm-5.2",
-        "glm-5.1",
-        "glm-5",
-        "glm-5v-turbo",
-        "glm-5-turbo",
-        "glm-4.7",
-        "glm-4.5",
-        "glm-4.5-flash",
+        # Pruned: glm-5.4 flagship only — no glm-5.4-flash exists in the
+        # live catalog (verified 2026-12-05).
+        "glm-5.4",
     ],
     "xai": _xai_curated_models(),
     "nvidia": [
@@ -320,19 +315,10 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "minimaxai/minimax-m3",
     ],
     "kimi-coding": [
+        # Pruned: k3.1-pro flagship + its highspeed variant. k2.8 is not
+        # served by the official coding API (verified 2026-12-05).
         "kimi-k3.1-pro",
-        "kimi-k3.1-pro-highspeed",
-        "k3",
-        "k3-256k",
-        "kimi-k2.7-code",
-        "kimi-k2.6",
-        "kimi-k2.5",
-        "kimi-for-coding",
-        "kimi-for-coding-highspeed",
-        "kimi-k2-thinking",
-        "kimi-k2-thinking-turbo",
-        "kimi-k2-turbo-preview",
-        "kimi-k2-0905-preview",
+        "k3.1-pro-highspeed",
     ],
     "kimi-coding-cn": [
         "kimi-k3.1-pro",
@@ -390,11 +376,9 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "claude-haiku-4-5-20251001",
     ],
     "deepseek": [
-        "deepseek-v4-pro",
+        # Pruned: official V4.1 Flash only (the "1017" generation;
+        # deepseek-v4-flash remains a server-side alias of deepseek-flash).
         "deepseek-flash",
-        "deepseek-v4-flash",
-        "deepseek-chat",
-        "deepseek-reasoner",
     ],
     "ark": [
         # Only endpoints activated on the club account (others 404
@@ -1954,10 +1938,12 @@ _LIVE_FIRST_PICKER_PROVIDERS: frozenset[str] = frozenset(
 # Providers whose /model picker must stay a deliberate curated subset — the
 # live /models dump is NEVER merged in. Use for relays that re-expose huge
 # upstream catalogs (many entries expensive, non-chat, or duplicates of
-# native-vendor accounts) and for partial-activation accounts (Ark: the
-# account only activates a subset of endpoints; the rest 404 ModelNotOpen).
+# native-vendor accounts), for partial-activation accounts (Ark: the
+# account only activates a subset of endpoints; the rest 404 ModelNotOpen),
+# and for native providers whose catalog the user has deliberately pruned
+# to flagship-only (deepseek / zai / kimi-coding, 2026-12-05).
 _CURATED_ONLY_PICKER_PROVIDERS: frozenset[str] = frozenset(
-    {"ark", "aicentos", "topapi"}
+    {"ark", "aicentos", "topapi", "deepseek", "zai", "kimi-coding"}
 )
 
 

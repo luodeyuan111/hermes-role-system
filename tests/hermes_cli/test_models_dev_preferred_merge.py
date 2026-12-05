@@ -97,20 +97,20 @@ class TestProviderModelIdsPreferred:
         assert "claude-opus-4-7" in out
         assert "kimi-k2.6" in out
 
-    def test_kimi_coding_offline_catalog_includes_k2_7_code(self):
-        """Native Kimi users must see the newest Code model without live catalog help."""
+    def test_kimi_coding_offline_catalog_pruned_to_flagship(self):
+        """The kimi-coding catalog is deliberately pruned to the k3.1
+        flagship + highspeed pair; legacy entries stay pruned offline."""
         assert "kimi-coding" not in _MODELS_DEV_PREFERRED
         with patch("agent.models_dev.list_agentic_models", return_value=[]):
             out = provider_model_ids("kimi-coding")
-        assert "kimi-k2.7-code" in out
-        # k3.1/k3 series (models.dev kimi-for-coding group) is curated in.
         assert "kimi-k3.1-pro" in out
-        assert "kimi-k3.1-pro-highspeed" in out
-        assert "k3" in out
-        assert "k3-256k" in out
+        assert "k3.1-pro-highspeed" in out
+        # Pruned legacy generations must not reappear offline.
+        assert "kimi-k2.7-code" not in out
+        assert "kimi-k2.6" not in out
 
-    def test_kimi_coding_live_catalog_does_not_hide_curated_k2_7_code(self):
-        """Kimi /models can lag inference; live results must not replace curated."""
+    def test_kimi_coding_curated_only_ignores_live_catalog(self):
+        """Curated-only provider: the live /models dump is never merged in."""
         with (
             patch(
                 "hermes_cli.auth.resolve_api_key_provider_credentials",
@@ -119,8 +119,7 @@ class TestProviderModelIdsPreferred:
             patch("providers.base.ProviderProfile.fetch_models", return_value=["kimi-k2.6"]),
         ):
             out = provider_model_ids("kimi-coding")
-        # Curated-first order; curated newest (k3.1 series) stays ahead of live.
-        assert out[:2] == ["kimi-k3.1-pro", "kimi-k3.1-pro-highspeed"]
+        assert out == ["kimi-k3.1-pro", "k3.1-pro-highspeed"]
 
     def test_kimi_setup_flow_uses_same_coding_plan_catalog(self):
         """The setup wizard must not carry a stale duplicate Kimi model list."""
