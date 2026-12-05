@@ -239,7 +239,15 @@ def build_system_prompt_parts(agent: Any, system_message: Optional[str] = None) 
 
     # Tool-aware behavioral guidance: only inject when the tools are loaded
     tool_guidance = []
-    if "memory" in agent.valid_tool_names:
+    # Memory guidance also requires memory to actually be ON for this profile —
+    # bare profiles (kong: memory_enabled=false / skip_memory) must not see a
+    # "you have persistent memory" promise that isn't true for them. The
+    # memory tool name stays registered either way (core), so gate on state.
+    if (
+        "memory" in agent.valid_tool_names
+        and not getattr(agent, "skip_memory", False)
+        and getattr(agent, "_memory_enabled", True)
+    ):
         tool_guidance.append(MEMORY_GUIDANCE)
     if "session_search" in agent.valid_tool_names:
         tool_guidance.append(SESSION_SEARCH_GUIDANCE)
