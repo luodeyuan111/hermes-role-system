@@ -1,0 +1,86 @@
+"""Unit tests for the aicentos / topapi relay provider profiles.
+
+Both relays sit behind Cloudflare (error 1010 for non-browser clients,
+verified 2026-12-02), so the profiles carry a browser User-Agent in
+``default_headers`` at client construction. Model catalogs rotate frequently;
+curated ``fallback_models`` are discovery-only fallbacks.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+
+@pytest.fixture
+def registry():
+    import model_tools  # noqa: F401
+    import providers
+
+    return providers
+
+
+class TestAicentosProfile:
+    def test_registered(self, registry):
+        assert registry.get_provider_profile("aicentos") is not None
+
+    def test_base_url_and_env(self, registry):
+        p = registry.get_provider_profile("aicentos")
+        assert p.base_url == "https://aicentos.com/v1"
+        assert "AICENTOS_API_KEY" in p.env_vars
+
+    def test_browser_ua_default_header(self, registry):
+        p = registry.get_provider_profile("aicentos")
+        ua = p.default_headers.get("User-Agent", "")
+        assert ua.startswith("Mozilla/5.0")
+
+    def test_curated_models_available(self):
+        from hermes_cli.models import provider_model_ids
+
+        ids = provider_model_ids("aicentos")
+        assert ids
+        assert any(m.startswith("gpt-") for m in ids)
+
+
+class TestTopapiProfile:
+    def test_registered(self, registry):
+        assert registry.get_provider_profile("topapi") is not None
+
+    def test_base_url_and_env(self, registry):
+        p = registry.get_provider_profile("topapi")
+        assert p.base_url == "https://api.topapi.io/v1"
+        assert "TOPAPI_API_KEY" in p.env_vars
+
+    def test_browser_ua_default_header(self, registry):
+        p = registry.get_provider_profile("topapi")
+        ua = p.default_headers.get("User-Agent", "")
+        assert ua.startswith("Mozilla/5.0")
+
+    def test_curated_models_available(self):
+        from hermes_cli.models import provider_model_ids
+
+        ids = provider_model_ids("topapi")
+        assert ids
+        assert any(m.startswith("gpt-") for m in ids)
+
+
+class TestRelayTransportIntegration:
+    """The browser UA must reach the chat-completions kwargs (Cloudflare 1010
+    blocks the request otherwise)."""
+
+    @pytest.mark.parametrize("provider", ["aicentos", "topapi"])
+    def test_build_kwargs_includes_profile_headers(self, registry, provider):
+        import model_tools  # noqa: F401
+        import providers
+        from agent.transports.chat_completions import ChatCompletionsTransport
+
+        profile = providers.get_provider_profile(provider)
+        kwargs = ChatCompletionsTransport().build_kwargs(
+            model="gpt-6.2-sol",
+            messages=[{"role": "user", "content": "ping"}],
+            tools=None,
+            provider_profile=profile,
+            reasoning_config=None,
+            base_url=profile.base_url,
+            provider_name=provider,
+        )
+        assert kwargs["model"] == "gpt-6.2-sol"

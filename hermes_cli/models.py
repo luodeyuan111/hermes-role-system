@@ -401,6 +401,32 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         # ModelNotOpen until activated in the Ark console).
         "deepseek-v4-flash-ga-260731",
     ],
+    "aicentos": [
+        "gpt-6.2-sol",
+        "gpt-6.2-astra",
+        "gpt-6.1-sol",
+        "gpt-5.6",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-fable-5-2",
+        "gemini-4-argon",
+        "deepseek-v4-pro",
+        "deepseek-v4-flash",
+        "glm-5.3",
+        "glm-5.3-flash",
+    ],
+    "topapi": [
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "claude-opus-5-5",
+        "claude-opus-4-8",
+        "claude-sonnet-5-5",
+        "claude-fable-5-2",
+        "gemini-4-carbon",
+        "gemini-3.8-flash",
+        "gemini-3.1-pro",
+    ],
     "xiaomi": [
         "mimo-v2.5-pro",
         "mimo-v2.5",
@@ -1088,6 +1114,8 @@ CANONICAL_PROVIDERS: list[ProviderEntry] = [
     ProviderEntry("vertex",         "Google Vertex AI",         "Google Vertex AI (Gemini via GCP; OAuth2 service account or ADC, GCP billing/quotas)"),
     ProviderEntry("deepseek",       "DeepSeek",                 "DeepSeek (V3, R1, coder, direct API)"),
     ProviderEntry("ark",            "Volcano Engine Ark",       "Volcano Engine Ark (DeepSeek / GLM / Kimi / Doubao relay, dated endpoint IDs)"),
+    ProviderEntry("aicentos",       "Aicentos Relay",           "Aicentos relay (GPT / Claude / Gemini / DeepSeek, browser UA required)"),
+    ProviderEntry("topapi",         "TopAPI Relay",             "TopAPI relay (GPT / Claude / Gemini, browser UA required)"),
     ProviderEntry("xai",            "xAI",                      "xAI Grok (Direct API)"),
     ProviderEntry("zai",            "Z.AI / GLM",               "Z.AI / GLM (Zhipu direct API)"),
     ProviderEntry("kimi-coding",    "Kimi / Kimi Coding Plan",  "Kimi Coding Plan (api.kimi.com & Moonshot API)"),
@@ -1925,7 +1953,7 @@ _BORROWED_MODEL_PROVIDERS: frozenset[str] = frozenset()
 # Zen / Go re-expose dozens of upstream vendors and rotate them frequently, so
 # their stale curated entries must not pollute the top of the picker. (#49129)
 _LIVE_FIRST_PICKER_PROVIDERS: frozenset[str] = frozenset(
-    {"opencode-zen", "opencode-go"}
+    {"opencode-zen", "opencode-go", "aicentos", "topapi"}
 )
 
 

@@ -3644,6 +3644,20 @@ OPTIONAL_ENV_VARS = {
         "password": True,
         "category": "provider",
     },
+    "AICENTOS_API_KEY": {
+        "description": "Aicentos relay API key (GPT / Claude / Gemini relay, browser UA required)",
+        "prompt": "Aicentos Relay API Key",
+        "url": "https://aicentos.com/",
+        "password": True,
+        "category": "provider",
+    },
+    "TOPAPI_API_KEY": {
+        "description": "TopAPI relay API key (GPT / Claude / Gemini relay, browser UA required)",
+        "prompt": "TopAPI Relay API Key",
+        "url": "https://topapi.io/",
+        "password": True,
+        "category": "provider",
+    },
     "DEEPSEEK_BASE_URL": {
         "description": "Custom DeepSeek API base URL (advanced)",
         "prompt": "DeepSeek Base URL",
