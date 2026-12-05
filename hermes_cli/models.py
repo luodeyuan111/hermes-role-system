@@ -298,9 +298,10 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "gemini-3.1-flash-lite-preview",
     ],
     "zai": [
-        # Pruned: glm-5.4 flagship only — no glm-5.4-flash exists in the
-        # live catalog (verified 2026-12-05).
+        # Pruned: glm-5.4 flagship + glm-5.3-flash cheap tier (no glm-5.4-flash
+        # exists in the live catalog, verified 2026-12-05).
         "glm-5.4",
+        "glm-5.3-flash",
     ],
     "xai": _xai_curated_models(),
     "nvidia": [
@@ -315,10 +316,11 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "minimaxai/minimax-m3",
     ],
     "kimi-coding": [
-        # Pruned: k3.1-pro flagship + its highspeed variant. k2.8 is not
-        # served by the official coding API (verified 2026-12-05).
+        # Pruned: k3.1-pro flagship (对话) + k3-256k 300K-context workhorse
+        # (cron/background). k2.8 is not served by the official coding API
+        # (verified 2026-12-05).
         "kimi-k3.1-pro",
-        "k3.1-pro-highspeed",
+        "k3-256k",
     ],
     "kimi-coding-cn": [
         "kimi-k3.1-pro",

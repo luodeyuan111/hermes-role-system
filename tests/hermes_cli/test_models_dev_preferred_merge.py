@@ -99,12 +99,12 @@ class TestProviderModelIdsPreferred:
 
     def test_kimi_coding_offline_catalog_pruned_to_flagship(self):
         """The kimi-coding catalog is deliberately pruned to the k3.1
-        flagship + highspeed pair; legacy entries stay pruned offline."""
+        flagship + k3-256k workhorse pair; legacy entries stay pruned offline."""
         assert "kimi-coding" not in _MODELS_DEV_PREFERRED
         with patch("agent.models_dev.list_agentic_models", return_value=[]):
             out = provider_model_ids("kimi-coding")
         assert "kimi-k3.1-pro" in out
-        assert "k3.1-pro-highspeed" in out
+        assert "k3-256k" in out
         # Pruned legacy generations must not reappear offline.
         assert "kimi-k2.7-code" not in out
         assert "kimi-k2.6" not in out
@@ -119,7 +119,7 @@ class TestProviderModelIdsPreferred:
             patch("providers.base.ProviderProfile.fetch_models", return_value=["kimi-k2.6"]),
         ):
             out = provider_model_ids("kimi-coding")
-        assert out == ["kimi-k3.1-pro", "k3.1-pro-highspeed"]
+        assert out == ["kimi-k3.1-pro", "k3-256k"]
 
     def test_kimi_setup_flow_uses_same_coding_plan_catalog(self):
         """The setup wizard must not carry a stale duplicate Kimi model list."""
