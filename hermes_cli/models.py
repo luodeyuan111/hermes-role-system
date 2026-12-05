@@ -384,8 +384,9 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
     ],
     "ark": [
         # Only endpoints activated on the club account (others 404
-        # ModelNotOpen until activated in the Ark console).
-        "deepseek-v4-flash-ga-260731",
+        # ModelNotOpen until activated in the Ark console). The 1017
+        # generation supersedes the older 0731 snapshot.
+        "deepseek-v4-1-flash-261017",
     ],
     "aicentos": [
         # Curated-only picker (relays re-expose huge catalogs; keep cheap

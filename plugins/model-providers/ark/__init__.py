@@ -2,7 +2,7 @@
 
 Ark (ark.cn-beijing.volces.com) is ByteDance's OpenAI-compatible relay: one
 ``ARK_API_KEY`` reaches DeepSeek / GLM / Kimi / Doubao / Qwen endpoint IDs.
-Model IDs are dated endpoint names (e.g. ``deepseek-v4-flash-ga-260731``),
+Model IDs are dated endpoint names (e.g. ``deepseek-v4-1-flash-261017``),
 not the upstream vendors' own IDs.
 
 Wire quirks mirror the DeepSeek profile: the DeepSeek V-series endpoints on
@@ -25,7 +25,7 @@ def _model_supports_thinking(model: str | None) -> bool:
     """DeepSeek thinking-capable endpoint families hosted on Ark.
 
     Ark endpoint IDs keep the upstream name as prefix
-    (``deepseek-v4-flash-ga-260731``, ``deepseek-v4-pro-ga-260813``), so the
+    (``deepseek-v4-1-flash-261017``, ``deepseek-v4-pro-ga-260813``), so the
     same ``deepseek-v<N>*`` shape test as the official DeepSeek profile
     applies. v3 explicitly excluded (no thinking mode).
     """
@@ -81,10 +81,11 @@ ark = ArkProfile(
     fallback_models=(
         # Only endpoints actually activated on the club account; Ark 404s
         # (ModelNotOpen) for everything else until activated in the console.
-        "deepseek-v4-flash-ga-260731",
+        # The 1017 generation supersedes the older 0731 snapshot.
+        "deepseek-v4-1-flash-261017",
     ),
     base_url="https://ark.cn-beijing.volces.com/api/v3",
-    default_aux_model="deepseek-v4-flash-ga-260731",
+    default_aux_model="deepseek-v4-1-flash-261017",
 )
 
 register_provider(ark)
