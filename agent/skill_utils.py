@@ -467,17 +467,25 @@ def get_shared_skills_dirs() -> List[Path]:
     It scans AFTER the profile's own local skills dir (local wins on name
     conflicts) and BEFORE ``skills.external_dirs``.
 
-    Returns ``[]`` for the default profile and for custom HERMES_HOME layouts
-    not under ``<root>/profiles/`` (the self-reference guard), and when the
-    shared dir is missing or duplicates the local skills dir.
+    Returns ``[]`` for the default profile, for profiles carrying the
+    ``.no-shared-skills`` opt-out marker (bare profiles such as kong that
+    must NOT inherit the default home's personal skill pool), for custom
+    HERMES_HOME layouts not under ``<root>/profiles/`` (the self-reference
+    guard), and when the shared dir is missing or duplicates the local
+    skills dir.
     """
     try:
         from agent.file_safety import _resolve_active_profile_name
 
-        if _resolve_active_profile_name() == "default":
+        _profile = _resolve_active_profile_name()
+        if _profile == "default":
             return []
         from hermes_cli.profiles import get_profile_dir
 
+        # Bare-profile opt-out (kong): marker file skips the shared pool so
+        # no default-home personal skills leak into the bare identity.
+        if (get_profile_dir(_profile) / ".no-shared-skills").exists():
+            return []
         shared = (get_profile_dir("default") / "skills").resolve()
     except Exception:
         return []

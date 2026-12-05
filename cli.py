@@ -3946,7 +3946,13 @@ class HermesCLI(CLIAgentSetupMixin, CLICommandsMixin):
         # by `hermes chat --ignore-rules` in hermes_cli/main.py. When true we
         # pass skip_context_files=True and skip_memory=True to AIAgent so
         # AGENTS.md/SOUL.md/.cursorrules and persistent memory are not loaded.
-        self.ignore_rules = ignore_rules or os.environ.get("HERMES_IGNORE_RULES") == "1"
+        # config.yaml ``agent.skip_context_files`` is the per-profile bridge
+        # (e.g. bare-model profile kong opts out of the shared root SOUL.md).
+        self.ignore_rules = (
+            ignore_rules
+            or os.environ.get("HERMES_IGNORE_RULES") == "1"
+            or bool(CLI_CONFIG.get("agent", {}).get("skip_context_files", False))
+        )
         
         # Ephemeral system prompt: env var takes precedence, then config
         self.system_prompt = (

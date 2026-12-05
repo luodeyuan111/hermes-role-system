@@ -1922,6 +1922,19 @@ _INDICATOR_STYLES: tuple[str, ...] = ("ascii", "emoji", "kaomoji", "unicode")
 _INDICATOR_DEFAULT = "kaomoji"
 
 
+def _skip_context_files_cfg() -> bool:
+    """Per-profile ``agent.skip_context_files`` bridge (config.yaml).
+
+    Bare-model profiles (e.g. kong) set this to opt out of the shared root
+    SOUL.md / context-file injection without relying on the process-global
+    ``HERMES_IGNORE_RULES`` env var.
+    """
+    try:
+        return bool((_load_cfg() or {}).get("agent", {}).get("skip_context_files"))
+    except Exception:
+        return False
+
+
 def _load_cfg() -> dict:
     global _cfg_cache, _cfg_mtime, _cfg_path
     try:
@@ -4760,8 +4773,10 @@ def _make_agent(
         ephemeral_system_prompt=system_prompt or None,
         checkpoints_enabled=is_truthy_value(os.environ.get("HERMES_TUI_CHECKPOINTS")),
         pass_session_id=is_truthy_value(os.environ.get("HERMES_TUI_PASS_SESSION_ID")),
-        skip_context_files=is_truthy_value(os.environ.get("HERMES_IGNORE_RULES")),
-        skip_memory=is_truthy_value(os.environ.get("HERMES_IGNORE_RULES")),
+        skip_context_files=is_truthy_value(os.environ.get("HERMES_IGNORE_RULES"))
+        or _skip_context_files_cfg(),
+        skip_memory=is_truthy_value(os.environ.get("HERMES_IGNORE_RULES"))
+        or _skip_context_files_cfg(),
         fallback_model=_load_fallback_model(),
         **_agent_cbs(sid),
     )
