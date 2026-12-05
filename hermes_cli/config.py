@@ -3637,6 +3637,13 @@ OPTIONAL_ENV_VARS = {
         "password": True,
         "category": "provider",
     },
+    "ARK_API_KEY": {
+        "description": "Volcano Engine Ark API key (DeepSeek / GLM / Kimi / Doubao relay)",
+        "prompt": "Volcano Engine Ark API Key",
+        "url": "https://www.volcengine.com/product/ark",
+        "password": True,
+        "category": "provider",
+    },
     "DEEPSEEK_BASE_URL": {
         "description": "Custom DeepSeek API base URL (advanced)",
         "prompt": "DeepSeek Base URL",
