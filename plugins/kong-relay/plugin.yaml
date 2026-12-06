@@ -1,6 +1,6 @@
 name: kong-relay
 version: 1.0.0
-description: "裸模型角色「箜」（kong）的集群调用工具 — kong_ask：以指定 model/provider 调用无人格/无记忆/无技能池的裸 Hermes 实例，按模型特点取用子 agent。注册进 kong toolset，默认不进注入列表（_DEFAULT_OFF_TOOLSETS），要用再 hermes tools 按平台开。"
+description: "裸模型角色「箜」（kong）的集群调用工具 — kong_ask：以指定 model/provider 调用无人格/无记忆/无技能池的裸 Hermes 实例，按模型特点取用子 agent。注册进 kong toolset，2026-12-06 起对所有角色/平台默认启用（单个角色仍可用 tools.disabled 裁剪）。"
 author: velya
 kind: backend
 provides_tools:

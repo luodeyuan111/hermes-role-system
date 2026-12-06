@@ -2,9 +2,11 @@
 
 裸模型角色「箜」（kong）的集群调用出口：
 
-- ``kong_ask`` — registered into the ``kong`` toolset, listed in
-  ``_DEFAULT_OFF_TOOLSETS``: visible in the pool (`hermes tools`) but NOT
-  injected into any agent schema until explicitly enabled per platform.
+- ``kong_ask`` — registered into the ``kong`` toolset. As of 2026-12-06 it
+  is default-ENABLED for every role and platform (removed from
+  ``_DEFAULT_OFF_TOOLSETS`` per user decision: all roles should be able to
+  pick model traits for sub-agent tasks, kong included); individual
+  profiles can still trim it via their ``tools.disabled`` denylist.
   Wraps ``scripts/call_role.py kong`` with first-class ``model`` /
   ``provider`` parameters so other roles can pick the model whose traits
   fit the sub-agent task (e.g. kimi-k3.1-pro for reasoning,
