@@ -129,6 +129,19 @@ const IGNORED_EVENT_TYPES = new Set([
   "moa.aggregating",
   "notification.show",
   "notification.clear",
+  // Desktop/pet/voice/browser channels — not chat content. In particular
+  // agent.terminal.output streams background-process chunks continuously and
+  // would otherwise spam the transcript while any background task runs.
+  "agent.terminal.output",
+  "terminal.close",
+  "voice.transcript",
+  "voice.status",
+  "browser.progress",
+  "tool.output_risk",
+  "pet.hatch.progress",
+  "pet.generate.progress",
+  "preview.restart.progress",
+  "preview.restart.complete",
 ]);
 
 /** Parse a history tool_calls `arguments` JSON string for the card body. */
@@ -1247,8 +1260,12 @@ class BubbleChatStore {
       }
 
       default: {
-        if (IGNORED_EVENT_TYPES.has(ev.type)) break;
-        this.patchMessages((prev) => [...prev, systemMessage(`[${ev.type}]`)]);
+        // Unknown events are silently dropped — rendering them as grey system
+        // hints turned every new gateway event type into transcript spam
+        // (e.g. [agent.terminal.output] on a loop while background tasks run).
+        if (!IGNORED_EVENT_TYPES.has(ev.type)) {
+          console.debug("[bubble-chat] ignored gateway event:", ev.type);
+        }
       }
     }
   }

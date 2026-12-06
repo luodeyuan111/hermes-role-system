@@ -1689,7 +1689,20 @@
     "moa.reference",
     "moa.aggregating",
     "notification.show",
-    "notification.clear"
+    "notification.clear",
+    // Desktop/pet/voice/browser channels — not chat content. In particular
+    // agent.terminal.output streams background-process chunks continuously and
+    // would otherwise spam the transcript while any background task runs.
+    "agent.terminal.output",
+    "terminal.close",
+    "voice.transcript",
+    "voice.status",
+    "browser.progress",
+    "tool.output_risk",
+    "pet.hatch.progress",
+    "pet.generate.progress",
+    "preview.restart.progress",
+    "preview.restart.complete"
   ]);
   function parseToolArgs(raw) {
     if (!raw) return void 0;
@@ -2537,8 +2550,9 @@
           break;
         }
         default: {
-          if (IGNORED_EVENT_TYPES.has(ev.type)) break;
-          this.patchMessages((prev) => [...prev, systemMessage(`[${ev.type}]`)]);
+          if (!IGNORED_EVENT_TYPES.has(ev.type)) {
+            console.debug("[bubble-chat] ignored gateway event:", ev.type);
+          }
         }
       }
     }

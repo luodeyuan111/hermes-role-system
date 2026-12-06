@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -4940,6 +4941,45 @@ def _enrich_with_attached_images(user_text: str, image_paths: list[str]) -> str:
     return text or "What do you see in this image?"
 
 
+# Matches one leading enrichment block produced by _enrich_with_attached_images:
+# the "[The user attached an image:\n<desc>]" part (desc may span lines and
+# contain ']') plus the trailing "[You can examine it with vision_analyze…]"
+# hint, which always immediately follows the description's closing bracket.
+_IMAGE_ENRICH_BLOCK_RE = re.compile(
+    r"\[The user attached an image:\n.*?\]\n"
+    r"\[You can examine it with vision_analyze using image_url:[^\]]*\]",
+    re.DOTALL,
+)
+_IMAGE_ENRICH_FAILED_BLOCK_RE = re.compile(
+    r"\[The user attached an image but analysis failed\.\]\n"
+    r"\[You can examine it with vision_analyze using image_url:[^\]]*\]"
+)
+
+
+def _strip_image_enrichment(text: str) -> str:
+    """Remove the vision-enrichment prefix from a stored user message for display.
+
+    _enrich_with_attached_images prepends an image description (plus the
+    vision_analyze hint) to the text the model sees, and that enriched text is
+    what gets persisted into session history. The chat UI should show what the
+    user actually typed, not the machine-generated description, so history
+    rendering strips the leading enrichment blocks. Only leading blocks are
+    removed — the same text appearing mid-message is user-authored and stays.
+    Returns "[image]" when the message was image-only with no user text.
+    """
+    if not isinstance(text, str) or not text.startswith("[The user attached an image"):
+        return text
+    stripped = text
+    while True:
+        new = _IMAGE_ENRICH_BLOCK_RE.sub("", stripped, count=1)
+        if new == stripped:
+            new = _IMAGE_ENRICH_FAILED_BLOCK_RE.sub("", stripped, count=1)
+        if new == stripped:
+            break
+        stripped = new.lstrip("\n")
+    return stripped or "[image]"
+
+
 def _content_display_text(content: Any) -> str:
     if content is None:
         return ""
@@ -5107,6 +5147,10 @@ def _history_to_messages(history: list[dict]) -> list[dict]:
         )
         if not content_text.strip() and not has_reasoning:
             continue
+        if role == "user":
+            # The stored text may carry the vision-enrichment prefix added for
+            # the model's benefit — show the user what they actually typed.
+            content_text = _strip_image_enrichment(content_text)
         msg = {"role": role, "text": content_text}
         if role == "assistant":
             for key in reasoning_keys:
