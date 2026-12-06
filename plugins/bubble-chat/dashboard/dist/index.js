@@ -1759,12 +1759,34 @@
     }
     return false;
   }
+  var IMAGE_ENRICH_BLOCK_RE = /^\[The user attached an image:\n[\s\S]*?\]\n\[You can examine it with vision_analyze using image_url:[^\]]*\]/;
+  var IMAGE_ENRICH_FAILED_RE = /^\[The user attached an image but analysis failed\.\]\n\[You can examine it with vision_analyze using image_url:[^\]]*\]/;
+  function stripImageEnrichment(text2) {
+    if (!text2.startsWith("[The user attached an image")) return text2;
+    let s = text2;
+    for (; ; ) {
+      const next = s.replace(IMAGE_ENRICH_BLOCK_RE, "").replace(IMAGE_ENRICH_FAILED_RE, "").replace(/^\n+/, "");
+      if (next === s) break;
+      s = next;
+    }
+    return s || "[\u56FE\u7247]";
+  }
+  function isInjectedNotification(text2) {
+    return text2.startsWith("[IMPORTANT:");
+  }
   function historyToChatMessages(msg, index) {
     const base = {
       timestamp: msg.timestamp ?? 0
     };
     const out = [];
-    const { text: text2, images } = decodeMessageContentParts(msg.content);
+    const decoded = decodeMessageContentParts(msg.content);
+    const { images } = decoded;
+    let text2 = decoded.text;
+    let role = msg.role;
+    if (msg.role === "user") {
+      text2 = stripImageEnrichment(text2);
+      if (isInjectedNotification(text2)) role = "system";
+    }
     if (msg.role === "tool") {
       out.push({
         ...base,
@@ -1782,7 +1804,7 @@
     out.push({
       ...base,
       id: `h${index}`,
-      role: msg.role,
+      role,
       text: text2,
       reasoning: msg.role === "assistant" ? reasoning : void 0,
       images: images.length > 0 ? images : void 0

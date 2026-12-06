@@ -212,13 +212,55 @@ function isErrorResult(result: unknown): boolean {
   return false;
 }
 
+/** One leading vision-enrichment block (server-side _enrich_with_attached_
+ *  images prepends it to the user text the model sees; it persists into
+ *  history). The description may span lines and contain ']' — the trailing
+ *  vision_analyze hint line is the reliable anchor. */
+const IMAGE_ENRICH_BLOCK_RE =
+  /^\[The user attached an image:\n[\s\S]*?\]\n\[You can examine it with vision_analyze using image_url:[^\]]*\]/;
+const IMAGE_ENRICH_FAILED_RE =
+  /^\[The user attached an image but analysis failed\.\]\n\[You can examine it with vision_analyze using image_url:[^\]]*\]/;
+
+/** Strip leading vision-enrichment blocks from a stored user message so the
+ *  bubble shows what the user actually typed. Mirrors
+ *  tui_gateway/server.py::_strip_image_enrichment. */
+function stripImageEnrichment(text: string): string {
+  if (!text.startsWith("[The user attached an image")) return text;
+  let s = text;
+  for (;;) {
+    const next = s
+      .replace(IMAGE_ENRICH_BLOCK_RE, "")
+      .replace(IMAGE_ENRICH_FAILED_RE, "")
+      .replace(/^\n+/, "");
+    if (next === s) break;
+    s = next;
+  }
+  return s || "[图片]";
+}
+
+/** Background-process completions and async-delegation results re-enter the
+ *  conversation as user-role "[IMPORTANT: …]" messages (the notification
+ *  poller dispatches them through prompt.submit). Rendering them as user
+ *  bubbles makes a task's output look like something the user typed. */
+function isInjectedNotification(text: string): boolean {
+  return text.startsWith("[IMPORTANT:");
+}
+
 /** Map one stored history row to zero or more render messages. */
 function historyToChatMessages(msg: SessionMessage, index: number): ChatMessage[] {
   const base = {
     timestamp: msg.timestamp ?? 0,
   };
   const out: ChatMessage[] = [];
-  const { text, images } = decodeMessageContentParts(msg.content);
+  const decoded = decodeMessageContentParts(msg.content);
+  const { images } = decoded;
+  let text = decoded.text;
+  let role = msg.role;
+
+  if (msg.role === "user") {
+    text = stripImageEnrichment(text);
+    if (isInjectedNotification(text)) role = "system";
+  }
 
   if (msg.role === "tool") {
     // The row's content IS the tool result text.
@@ -244,7 +286,7 @@ function historyToChatMessages(msg: SessionMessage, index: number): ChatMessage[
   out.push({
     ...base,
     id: `h${index}`,
-    role: msg.role,
+    role,
     text,
     reasoning: msg.role === "assistant" ? reasoning : undefined,
     images: images.length > 0 ? images : undefined,
