@@ -79,6 +79,25 @@ logger = logging.getLogger(__name__)
 INTERRUPT_WAITING_FOR_MODEL_PREFIX = "Operation interrupted: waiting for model response ("
 
 
+def _provider_supports_streaming(agent: Any) -> bool:
+    """Consult the provider profile's per-model streaming declaration.
+
+    Fail-open (True) on any lookup problem — streaming is the default and
+    only an explicit ``non_streaming_model_prefixes`` match should turn it
+    off.
+    """
+    try:
+        from providers import get_provider_profile
+
+        profile = get_provider_profile(getattr(agent, "provider", None) or "")
+        checker = getattr(profile, "supports_streaming_for", None)
+        if callable(checker):
+            return bool(checker(getattr(agent, "model", None)))
+    except Exception:
+        pass
+    return True
+
+
 def _image_error_max_dimension(error: Exception) -> Optional[int]:
     """Extract a provider-reported image dimension ceiling, if present."""
     parts = []
@@ -1384,6 +1403,12 @@ def run_conversation(
                 # attempt — switch to non-streaming for the rest of this
                 # session instead of re-failing every retry.
                 if getattr(agent, "_disable_streaming", False):
+                    _use_streaming = False
+                # Provider profile declares this model family non-streaming
+                # (e.g. relay bridges that silently drop tool schemas on
+                # streamed requests — topapi gemini-*, see ProviderProfile.
+                # non_streaming_model_prefixes).
+                elif not _provider_supports_streaming(agent):
                     _use_streaming = False
                 # CopilotACPClient communicates via subprocess stdio and
                 # returns a plain SimpleNamespace — not an iterable

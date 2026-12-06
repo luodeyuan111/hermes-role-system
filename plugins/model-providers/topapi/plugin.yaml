@@ -1,0 +1,5 @@
+name: topapi-provider
+kind: model-provider
+version: 1.0.0
+description: TopAPI relay (GPT/Claude/Gemini, browser UA required)
+author: velya

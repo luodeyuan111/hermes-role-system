@@ -31,6 +31,12 @@ topapi = ProviderProfile(
     signup_url="https://topapi.io/",
     base_url="https://api.topapi.io/v1",
     default_headers={"User-Agent": _BROWSER_UA},
+    # Verified 2026-12-06: topapi's gemini-* bridge silently DROPS tool
+    # schemas on streamed requests — the model answers as if no tools were
+    # provided (and no tool_calls chunk ever arrives). Identical payloads
+    # with stream=false return tool_calls correctly, so force those models
+    # down the non-streaming path.
+    non_streaming_model_prefixes=("gemini",),
     fallback_models=(
         # Deliberate curated subset: foreign flagship series only — no
         # Chinese vendors (they have their own direct APIs), no legacy

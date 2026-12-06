@@ -1,0 +1,5 @@
+name: aicentos-provider
+kind: model-provider
+version: 1.0.0
+description: Aicentos relay (GPT/Claude, browser UA required)
+author: velya

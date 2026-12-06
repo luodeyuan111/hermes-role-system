@@ -84,6 +84,14 @@ class ProviderProfile:
     # ── Client-level quirks (set once at client construction) ─
     default_headers: dict[str, str] = field(default_factory=dict)
 
+    # Model name prefixes (lowercase) that must be called WITHOUT streaming.
+    # Some relays serve a model family through a bridge whose streaming
+    # endpoint silently drops tool schemas (observed 2026-12-06: topapi's
+    # gemini-* endpoints answer streamed tool requests as if no tools were
+    # provided, while identical non-streamed requests return tool_calls).
+    # Matched case-insensitively against the start of the model id.
+    non_streaming_model_prefixes: tuple = ()
+
     # ── Request-level quirks ─────────────────────────────────
     # Temperature: None = use caller's default, OMIT_TEMPERATURE = don't send
     fixed_temperature: Any = None
@@ -94,6 +102,18 @@ class ProviderProfile:
     # empty = use main model
 
     # ── Hooks (override in subclass for complex providers) ───
+
+    def supports_streaming_for(self, model: str | None) -> bool:
+        """Whether streaming should be used for ``model`` on this provider.
+
+        Default True; providers set ``non_streaming_model_prefixes`` for
+        model families whose streaming path is broken (e.g. relay bridges
+        that drop tool schemas on streamed requests).
+        """
+        m = (model or "").strip().lower()
+        if not m:
+            return True
+        return not any(m.startswith(p.lower()) for p in self.non_streaming_model_prefixes)
 
     def get_hostname(self) -> str:
         """Return the provider's base hostname for URL-based detection.

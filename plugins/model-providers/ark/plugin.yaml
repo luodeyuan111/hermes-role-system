@@ -1,0 +1,5 @@
+name: ark-provider
+kind: model-provider
+version: 1.0.0
+description: Volcano Engine Ark (DeepSeek relay, club account)
+author: velya
